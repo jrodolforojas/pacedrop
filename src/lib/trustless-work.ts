@@ -24,10 +24,12 @@ async function signAsPlatformAndSend(unsignedTransaction: string) {
     NETWORK_PASSPHRASE,
   );
   transaction.sign(platformKeypair());
-  return post<{ status: string; message?: string }>(
+  const sent = await post<{ status: string; message?: string }>(
     "/helper/send-transaction",
     { signedXdr: transaction.toXDR() },
   );
+  if (sent.status !== "SUCCESS") throw new Error(sent.message ?? sent.status);
+  return { ...sent, hash: Buffer.from(transaction.hash()).toString("hex") };
 }
 
 export async function resolveDisputeToWinner(

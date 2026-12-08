@@ -43,10 +43,22 @@ export const shortHash = (hash: string) =>
 export const explorerUrl = (hash: string) =>
   `https://stellar.expert/explorer/testnet/tx/${hash}`;
 
-export function describeError(cause: unknown) {
+const FRIENDLY_ERRORS: [RegExp, string][] = [
+  [/rejected/i, "Cancelaste la aprobación. Puedes intentarlo de nuevo."],
+  [/tx_too_late/i, "La aprobación tardó demasiado. Inténtalo de nuevo."],
+  [/insufficient/i, "No tienes saldo suficiente."],
+];
+
+function rawMessage(cause: unknown) {
   if (typeof cause !== "object" || cause === null) return String(cause);
   const data = (cause as { response?: { data?: { message?: string } } })
     .response?.data;
   if (data?.message) return data.message;
   return cause instanceof Error ? cause.message : JSON.stringify(cause);
+}
+
+export function describeError(cause: unknown) {
+  const message = rawMessage(cause);
+  const friendly = FRIENDLY_ERRORS.find(([pattern]) => pattern.test(message));
+  return friendly?.[1] ?? message;
 }

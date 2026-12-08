@@ -44,7 +44,7 @@ export type Database = {
           public_code: string;
           runner_id: string;
           tx_hash: string | null;
-          vc_id: string;
+          vc_id: string | null;
         };
         Insert: {
           drop_id: string;
@@ -53,7 +53,7 @@ export type Database = {
           public_code: string;
           runner_id: string;
           tx_hash?: string | null;
-          vc_id: string;
+          vc_id?: string | null;
         };
         Update: {
           drop_id?: string;
@@ -62,7 +62,7 @@ export type Database = {
           public_code?: string;
           runner_id?: string;
           tx_hash?: string | null;
-          vc_id?: string;
+          vc_id?: string | null;
         };
         Relationships: [
           Relationship<"certificates_drop_id_fkey", "drop_id", "drops", true>,

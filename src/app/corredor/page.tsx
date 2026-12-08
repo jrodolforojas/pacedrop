@@ -1,5 +1,5 @@
-import { RunnerHome } from "./runner-home";
+import { RunnerRace } from "./runner-race";
 
 export default function CorredorPage() {
-  return <RunnerHome />;
+  return <RunnerRace />;
 }

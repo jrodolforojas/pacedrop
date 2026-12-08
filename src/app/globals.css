@@ -34,3 +34,9 @@ body {
 .mono {
   font-family: var(--font-mono), ui-monospace, monospace;
 }
+
+@keyframes pd-blink {
+  50% {
+    opacity: 0;
+  }
+}

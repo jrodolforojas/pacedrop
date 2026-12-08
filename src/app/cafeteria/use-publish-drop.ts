@@ -5,21 +5,16 @@ import type { CavosStellar } from "@cavos/kit/stellar";
 import {
   useFundEscrow,
   useInitializeEscrow,
-  useSendTransaction,
 } from "@trustless-work/escrow/hooks";
 import type { InitializeSingleReleaseEscrowResponse } from "@trustless-work/escrow/types";
-import {
-  ESCROW_TYPE,
-  buildDropEscrow,
-  describeError,
-  txHashOf,
-} from "@/lib/escrow";
+import { ESCROW_TYPE, buildDropEscrow, describeError } from "@/lib/escrow";
 import { retainedFor } from "@/lib/money";
 import type { RoutePoint } from "@/lib/route-points";
 import { TESTNET_USDC } from "@/lib/stellar";
-import type { Tables } from "@/lib/supabase/database.types";
+import type { Drop } from "@/lib/race";
+import { useSignAndSend } from "@/lib/use-sign-and-send";
 
-export type Drop = Tables<"drops">;
+export type { Drop };
 
 type Progress = { contractId?: string; fundTxHash?: string };
 
@@ -39,17 +34,9 @@ type Input = {
 export function usePublishDrop(onPublished: (drop: Drop) => void) {
   const { deployEscrow } = useInitializeEscrow();
   const { fundEscrow } = useFundEscrow();
-  const { sendTransaction } = useSendTransaction();
+  const signAndSend = useSignAndSend();
   const [publishing, setPublishing] = useState<Publishing | null>(null);
   const progress = useRef<Progress>({});
-
-  const signAndSend = async (wallet: CavosStellar, unsigned?: string) => {
-    if (!unsigned) throw new Error("No se pudo preparar la operación");
-    const signedXdr = await wallet.signXdr(unsigned);
-    const sent = await sendTransaction(signedXdr);
-    if (sent.status !== "SUCCESS") throw new Error(sent.message);
-    return { sent, hash: txHashOf(signedXdr) };
-  };
 
   const run = async ({ wallet, cafeName, point, prize }: Input) => {
     const retained = retainedFor(prize);
