@@ -1,19 +1,33 @@
-import { SignOutIcon } from "./icons";
+import { OTHER_ROLE, ROLE_LABEL, type Role } from "@/lib/role";
+import type { Session } from "@/lib/session";
+import { SignOutIcon, SwitchIcon } from "./icons";
 
-export function AppHeader({
-  name,
-  onSignOut,
-}: {
-  name: string;
-  onSignOut: () => void;
-}) {
+export function AppHeader({ session }: { session: Session }) {
   return (
     <div className="flex h-11 items-center justify-between">
-      <span className="disp text-lg">{name}</span>
+      <span className="disp text-lg">{session.profile.name}</span>
+      <AccountActions session={session} />
+    </div>
+  );
+}
+
+export function AccountActions({ session }: { session: Session }) {
+  const otherRole = OTHER_ROLE[session.profile.role as Role];
+
+  return (
+    <div className="-mr-3 flex items-center">
+      <button
+        aria-label={`Cambiar a ${ROLE_LABEL[otherRole]}`}
+        title={`Cambiar a ${ROLE_LABEL[otherRole]}`}
+        onClick={session.switchRole}
+        className="flex size-11 items-center justify-center text-asfalto"
+      >
+        <SwitchIcon />
+      </button>
       <button
         aria-label="Salir"
-        onClick={onSignOut}
-        className="-mr-3 flex size-11 items-center justify-center text-asfalto"
+        onClick={session.signOut}
+        className="flex size-11 items-center justify-center text-asfalto"
       >
         <SignOutIcon />
       </button>

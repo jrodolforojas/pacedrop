@@ -43,7 +43,7 @@ export function CreateDrop() {
 
   return (
     <Frame>
-      <AppHeader name={session.profile.name} onSignOut={session.signOut} />
+      <AppHeader session={session} />
       {activeDrop ? (
         <Published drop={activeDrop} />
       ) : (

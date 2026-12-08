@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCavos } from "@cavos/kit/react";
 import type { CavosStellar } from "@cavos/kit/stellar";
-import { ROLE_HOME, type Role, isRole } from "./role";
+import { saveProfile } from "./account";
+import { OTHER_ROLE, ROLE_HOME, type Role, isRole } from "./role";
 import { supabase } from "./supabase/browser";
 import type { Tables } from "./supabase/database.types";
 
@@ -14,6 +15,7 @@ export type Session = {
   wallet: CavosStellar;
   profile: Profile;
   signOut: () => void;
+  switchRole: () => Promise<void>;
 };
 
 export function useSession(requiredRole: Role): Session | null {
@@ -58,6 +60,16 @@ export function useSession(requiredRole: Role): Session | null {
     signOut: () => {
       logout();
       router.replace("/");
+    },
+    switchRole: async () => {
+      const role = OTHER_ROLE[requiredRole];
+      await saveProfile({
+        cavosUserId: profile.cavos_user_id,
+        role,
+        name: profile.name,
+        stellarAddress: stellar.address,
+      });
+      router.replace(ROLE_HOME[role]);
     },
   };
 }

@@ -40,6 +40,9 @@ export function RunnerRace() {
             title={["Aún no", "hay drop"]}
             body="Todavía no hay un drop activo en tu ruta. Cuando una cafetería publique uno, aparece aquí."
           />
+          <button onClick={session.switchRole} className="h-11 text-asfalto">
+            Entrar como cafetería
+          </button>
           <button onClick={session.signOut} className="h-11 text-asfalto">
             Salir
           </button>

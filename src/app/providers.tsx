@@ -14,6 +14,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
         socialRecovery: true,
         deviceApproval: "enclave",
       }}
+      modal={{
+        appName: "PaceDrop",
+        providers: ["google", "email"],
+        theme: "dark",
+        primaryColor: "#C6FF00",
+      }}
     >
       <TrustlessWorkConfig
         baseURL={development}

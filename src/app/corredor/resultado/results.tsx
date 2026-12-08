@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { SignOutIcon } from "@/components/icons";
+import { AccountActions } from "@/components/app-header";
 import { BottomBar, Frame } from "@/components/screen";
 import { formatMoney } from "@/lib/money";
 import {
@@ -37,13 +37,7 @@ export function Results() {
         <span className="mono text-xs font-bold tracking-[0.06em] text-asfalto">
           {released ? "RESULTADOS LIBERADOS" : "ESPERANDO EL CIERRE"}
         </span>
-        <button
-          aria-label="Salir"
-          onClick={session.signOut}
-          className="-mr-3 flex size-11 items-center justify-center text-asfalto"
-        >
-          <SignOutIcon />
-        </button>
+        <AccountActions session={session} />
       </div>
 
       <div className="flex flex-col gap-6 pt-6">

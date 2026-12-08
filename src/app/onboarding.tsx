@@ -9,11 +9,16 @@ import {
   saveProfile,
 } from "@/lib/account";
 import { useRouter } from "next/navigation";
-import { ROLE_HOME, takeChosenRole } from "@/lib/role";
+import { ROLE_HOME, type Role } from "@/lib/role";
+import { supabase } from "@/lib/supabase/browser";
 
-type Setup = { stepsDone: number; failed: boolean };
+type Setup = { stepsDone: number; failed: boolean; choosingRole: boolean };
 
-const INITIAL_SETUP: Setup = { stepsDone: 0, failed: false };
+const INITIAL_SETUP: Setup = {
+  stepsDone: 0,
+  failed: false,
+  choosingRole: false,
+};
 
 type Props = {
   wallet: CavosStellar;
@@ -32,23 +37,41 @@ export function AccountSetup({
   const [setup, setSetup] = useState<Setup>(INITIAL_SETUP);
   const started = useRef(false);
 
+  const enter = useCallback(
+    async (chosenRole: Role | null) => {
+      try {
+        const { role } = await saveProfile({
+          cavosUserId,
+          role: chosenRole,
+          name: googleName?.trim() || nameFromEmail(email),
+          stellarAddress: wallet.address,
+        });
+        router.replace(ROLE_HOME[role]);
+      } catch (cause) {
+        console.error(cause);
+        setSetup((current) => ({ ...current, failed: true }));
+      }
+    },
+    [wallet, cavosUserId, email, googleName, router],
+  );
+
   const prepare = useCallback(async () => {
     try {
       await prepareAccount(wallet, (stepsDone) =>
         setSetup((current) => ({ ...current, stepsDone })),
       );
-      const { role } = await saveProfile({
-        cavosUserId,
-        role: takeChosenRole(),
-        name: googleName?.trim() || nameFromEmail(email),
-        stellarAddress: wallet.address,
-      });
-      router.replace(ROLE_HOME[role]);
+      const { data: existing } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("cavos_user_id", cavosUserId)
+        .maybeSingle();
+      if (existing) return enter(null);
+      setSetup((current) => ({ ...current, choosingRole: true }));
     } catch (cause) {
       console.error(cause);
       setSetup((current) => ({ ...current, failed: true }));
     }
-  }, [wallet, cavosUserId, email, googleName, router]);
+  }, [wallet, cavosUserId, enter]);
 
   useEffect(() => {
     if (started.current) return;
@@ -69,6 +92,8 @@ export function AccountSetup({
       </p>
     );
   }
+
+  if (setup.choosingRole && !setup.failed) return <RoleChoice onChoose={enter} />;
 
   return (
     <section className="flex flex-col gap-6" aria-live="polite">
@@ -102,6 +127,52 @@ export function AccountSetup({
           </button>
         </div>
       )}
+    </section>
+  );
+}
+
+const ROLE_CHOICES: { role: Role; title: string; body: string }[] = [
+  {
+    role: "runner",
+    title: "Soy corredor",
+    body: "Corre hacia el drop. Si pasas primero, el premio es tuyo.",
+  },
+  {
+    role: "cafe",
+    title: "Tengo una cafetería",
+    body: "Pon un premio en la ruta y queda retenido hasta el final.",
+  },
+];
+
+function RoleChoice({ onChoose }: { onChoose: (role: Role) => void }) {
+  const [chosen, setChosen] = useState<Role | null>(null);
+
+  const choose = (role: Role) => {
+    setChosen(role);
+    onChoose(role);
+  };
+
+  return (
+    <section className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <h2 className="text-xl font-semibold">¿Cómo vas a usar PaceDrop?</h2>
+        <p className="text-asfalto">Tu cuenta ya está lista. Elige una opción.</p>
+      </div>
+      <div className="flex flex-col gap-3">
+        {ROLE_CHOICES.map(({ role, title, body }) => (
+          <button
+            key={role}
+            disabled={chosen !== null}
+            onClick={() => choose(role)}
+            className={`flex flex-col gap-1 rounded-2xl border p-5 text-left disabled:opacity-60 ${
+              chosen === role ? "border-volt bg-grafito" : "border-borde"
+            }`}
+          >
+            <span className="text-[17px] font-semibold">{title}</span>
+            <span className="text-sm text-asfalto">{body}</span>
+          </button>
+        ))}
+      </div>
     </section>
   );
 }
