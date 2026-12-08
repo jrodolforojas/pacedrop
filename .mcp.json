@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "trustlesswork-docs": {
+      "type": "http",
+      "url": "https://docs.trustlesswork.com/trustless-work/~gitbook/mcp"
+    },
+    "trustlesswork": {
+      "type": "http",
+      "url": "https://mcp.trustlesswork.com/mcp"
+    },
+    "acta-docs": {
+      "command": "npx",
+      "args": ["-y", "@acta-team/docs-mcp"]
+    }
+  }
+}
