@@ -11,7 +11,7 @@ const HINTS: Record<Role, string> = {
 };
 
 export function Access() {
-  const { isAuthenticated, isLoading, authError, login, logout, wallet, user } =
+  const { isAuthenticated, isLoading, authError, login, wallet, user } =
     useCavos();
   const [role, setRole] = useState<Role>("runner");
   const [redirecting, setRedirecting] = useState(false);
@@ -32,7 +32,6 @@ export function Access() {
           wallet={stellar}
           cavosUserId={user?.userId ?? ""}
           email={user?.email}
-          onSignOut={logout}
         />
       </Screen>
     );

@@ -62,6 +62,3 @@ async function coverNetworkFees(address: string) {
   });
   if (!response.ok) throw new Error("No se pudo activar la cuenta");
 }
-
-export const formatMoney = (amount: string) =>
-  `$${Number(amount).toFixed(2)}`;
