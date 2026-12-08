@@ -1,83 +1,83 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useCavos } from "@cavos/kit/react";
-import { SpikeEscrow } from "./spike-escrow";
-import { ACCOUNT_STEPS, formatMoney, prepareAccount } from "@/lib/account";
+import type { CavosStellar } from "@cavos/kit/stellar";
+import {
+  ACCOUNT_STEPS,
+  formatMoney,
+  nameFromEmail,
+  prepareAccount,
+  saveProfile,
+} from "@/lib/account";
+import { type Role, takeChosenRole } from "@/lib/role";
 
-type Setup = { stepsDone: number; balance: string | null; failed: boolean };
+type Setup = {
+  stepsDone: number;
+  failed: boolean;
+  ready: { balance: string; role: Role; name: string } | null;
+};
 
-const INITIAL_SETUP: Setup = { stepsDone: 0, balance: null, failed: false };
+const INITIAL_SETUP: Setup = { stepsDone: 0, failed: false, ready: null };
 
-export function Onboarding() {
-  const { isAuthenticated, isLoading, authError, login, logout, wallet } =
-    useCavos();
-  const [redirecting, setRedirecting] = useState(false);
+const ROLE_LABELS: Record<Role, string> = {
+  runner: "Corredor",
+  cafe: "Cafetería",
+};
+
+type Props = {
+  wallet: CavosStellar;
+  cavosUserId: string;
+  email?: string;
+  onSignOut: () => void;
+};
+
+export function AccountSetup({ wallet, cavosUserId, email, onSignOut }: Props) {
   const [setup, setSetup] = useState<Setup>(INITIAL_SETUP);
   const started = useRef(false);
 
-  const stellar = wallet?.chain === "stellar" ? wallet : null;
-
-  const prepare = useCallback(() => {
-    if (!stellar) return;
-    prepareAccount(stellar, (stepsDone) =>
-      setSetup((current) => ({ ...current, stepsDone })),
-    )
-      .then((balance) =>
-        setSetup({ stepsDone: ACCOUNT_STEPS.length, balance, failed: false }),
-      )
-      .catch((cause) => {
-        console.error(cause);
-        setSetup((current) => ({ ...current, failed: true }));
+  const prepare = useCallback(async () => {
+    try {
+      const balance = await prepareAccount(wallet, (stepsDone) =>
+        setSetup((current) => ({ ...current, stepsDone })),
+      );
+      const { role, name } = await saveProfile({
+        cavosUserId,
+        role: takeChosenRole(),
+        name: nameFromEmail(email),
+        stellarAddress: wallet.address,
       });
-  }, [stellar]);
+      setSetup({
+        stepsDone: ACCOUNT_STEPS.length,
+        failed: false,
+        ready: { balance, role, name },
+      });
+    } catch (cause) {
+      console.error(cause);
+      setSetup((current) => ({ ...current, failed: true }));
+    }
+  }, [wallet, cavosUserId, email]);
 
   useEffect(() => {
-    if (!stellar || started.current) return;
+    if (started.current) return;
     started.current = true;
     prepare();
-  }, [stellar, prepare]);
-
-  const signIn = () => {
-    setRedirecting(true);
-    login("google").catch(() => setRedirecting(false));
-  };
+  }, [prepare]);
 
   const retry = () => {
     setSetup(INITIAL_SETUP);
     prepare();
   };
 
-  if (isLoading || redirecting) return <Status>Entrando con Google…</Status>;
-
-  if (!isAuthenticated || !stellar) {
+  if (wallet.status === "needs-device-approval") {
     return (
-      <div className="flex flex-col gap-3">
-        <button
-          className="h-12 rounded-full bg-volt font-semibold text-carbon"
-          onClick={signIn}
-        >
-          Continuar con Google
-        </button>
-        {authError && (
-          <p className="text-sm text-asfalto" aria-live="polite">
-            No pudimos iniciar sesión. Inténtalo de nuevo.
-          </p>
-        )}
-      </div>
+      <p className="text-asfalto" aria-live="polite">
+        Tu cuenta ya existe en otro dispositivo. Vuelve a entrar con Google para
+        abrirla aquí.
+      </p>
     );
   }
 
-  if (stellar.status === "needs-device-approval") {
-    return (
-      <Status>
-        Tu cuenta ya existe en otro dispositivo. Vuelve a entrar con Google
-        para abrirla aquí.
-      </Status>
-    );
-  }
-
-  if (setup.balance === null) {
+  if (!setup.ready) {
     return (
       <section className="flex flex-col gap-6" aria-live="polite">
         <div className="flex flex-col gap-2">
@@ -117,32 +117,25 @@ export function Onboarding() {
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h2 className="text-xl font-semibold">Tu cuenta está lista</h2>
-        <p className="text-asfalto">Aquí vas a recibir tus premios.</p>
+        <h2 className="text-xl font-semibold">Hola, {setup.ready.name}</h2>
+        <p className="text-asfalto">
+          Tu cuenta de {ROLE_LABELS[setup.ready.role].toLowerCase()} está lista.
+        </p>
       </div>
       <div className="flex flex-col gap-1">
         <span className="text-sm text-terciario">Saldo</span>
         <span className="mono text-5xl font-bold">
-          {formatMoney(setup.balance)}
+          {formatMoney(setup.ready.balance)}
         </span>
       </div>
       <details className="text-sm text-terciario">
         <summary className="cursor-pointer">Datos para el demo</summary>
-        <p className="mono mt-2 break-all text-asfalto">{stellar.address}</p>
+        <p className="mono mt-2 break-all text-asfalto">{wallet.address}</p>
       </details>
-      <SpikeEscrow wallet={stellar} />
-      <button className="h-11 text-asfalto" onClick={logout}>
+      <button className="h-11 text-asfalto" onClick={onSignOut}>
         Salir
       </button>
     </section>
-  );
-}
-
-function Status({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="text-asfalto" aria-live="polite">
-      {children}
-    </p>
   );
 }
 
