@@ -19,9 +19,15 @@ type Props = {
   wallet: CavosStellar;
   cavosUserId: string;
   email?: string;
+  googleName?: string;
 };
 
-export function AccountSetup({ wallet, cavosUserId, email }: Props) {
+export function AccountSetup({
+  wallet,
+  cavosUserId,
+  email,
+  googleName,
+}: Props) {
   const router = useRouter();
   const [setup, setSetup] = useState<Setup>(INITIAL_SETUP);
   const started = useRef(false);
@@ -34,7 +40,7 @@ export function AccountSetup({ wallet, cavosUserId, email }: Props) {
       const { role } = await saveProfile({
         cavosUserId,
         role: takeChosenRole(),
-        name: nameFromEmail(email),
+        name: googleName?.trim() || nameFromEmail(email),
         stellarAddress: wallet.address,
       });
       router.replace(ROLE_HOME[role]);
@@ -42,7 +48,7 @@ export function AccountSetup({ wallet, cavosUserId, email }: Props) {
       console.error(cause);
       setSetup((current) => ({ ...current, failed: true }));
     }
-  }, [wallet, cavosUserId, email, router]);
+  }, [wallet, cavosUserId, email, googleName, router]);
 
   useEffect(() => {
     if (started.current) return;

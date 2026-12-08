@@ -32,6 +32,7 @@ export function Access() {
           wallet={stellar}
           cavosUserId={user?.userId ?? ""}
           email={user?.email}
+          googleName={user?.name}
         />
       </Screen>
     );
