@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { AccountActions } from "@/components/app-header";
 import { LockIcon } from "@/components/icons";
 import { StepList } from "@/components/step-list";
 import { formatMoney } from "@/lib/money";
@@ -85,6 +86,7 @@ function RaceView({
       }
       chip={`${me?.tag ?? "TÚ"} · ${firstName(session.profile.name).toUpperCase()}`}
       live={!resultsReady}
+      session={session}
     >
       <Sheet>
         {outcome === "running" && (
@@ -220,18 +222,25 @@ function Shell({
   map,
   chip,
   live = false,
+  session,
 }: {
   children?: React.ReactNode;
   map?: React.ReactNode;
   chip?: string;
   live?: boolean;
+  session?: Session;
 }) {
   return (
     <main className="relative mx-auto min-h-dvh w-full max-w-[390px] overflow-hidden bg-mapa">
       {map}
       <div className="absolute inset-x-6 top-6 flex items-center justify-between">
         {chip && <Chip className="text-asfalto">{chip}</Chip>}
-        {live && <Chip className="text-volt">● EN VIVO</Chip>}
+        <div className="ml-auto flex items-center gap-2">
+          {live && <Chip className="text-volt">● EN VIVO</Chip>}
+          {session && (
+            <AccountActions session={session} className="rounded-full bg-carbon" />
+          )}
+        </div>
       </div>
       {children}
     </main>

@@ -11,11 +11,17 @@ export function AppHeader({ session }: { session: Session }) {
   );
 }
 
-export function AccountActions({ session }: { session: Session }) {
+export function AccountActions({
+  session,
+  className = "-mr-3",
+}: {
+  session: Session;
+  className?: string;
+}) {
   const otherRole = OTHER_ROLE[session.profile.role as Role];
 
   return (
-    <div className="-mr-3 flex items-center">
+    <div className={`flex items-center ${className}`}>
       <button
         aria-label={`Cambiar a ${ROLE_LABEL[otherRole]}`}
         title={`Cambiar a ${ROLE_LABEL[otherRole]}`}
