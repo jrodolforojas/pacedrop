@@ -80,26 +80,25 @@ In 30 days, on testnet and with nothing simulated, a cafe can draw its route on 
 ### Out of scope
 
 - Mainnet and real money. All work is on testnet with test USDC.
-- Cash-out to colones or any anchor integration.
+- Cash-out to local currency or any anchor integration.
 - Anti-cheat beyond phone location (GPS spoofing detection, watch or Strava data).
 - A third rule (chase the pacer), topping up the cafe's balance inside the app, native mobile apps, and a security audit.
-- Prizes, marketing, events, travel and hosting costs.
 
 ### 4.2 Deliverable-aligned budget request
 
-**Requested amount: USD 4,800 (paid in XLM).**
+**Requested amount: USD 4,000 (paid in XLM).**
 
-Builder time only: 160 hours over 4 weeks, full time, at USD 30 per hour.
+Builder time only: 160 hours over 4 weeks, full time, at USD 25 per hour.
 
 | Work | Hours | USD | Breakdown |
 | --- | ---: | ---: | --- |
-| Deliverable 1, route, drops and participants | 40 | 1,200 | Map and route drawing 14 h, several drops with their rule and escrow 12 h, joining a run and participant list 10 h, tests 4 h |
-| Deliverable 2, arrivals by GPS | 40 | 1,200 | GPS reading and 30 m radius 14 h, timing between two points 10 h, server check 8 h, field test on a real route 8 h |
-| Deliverable 3, escrow payout rules | 40 | 1,200 | Requests tied to the session 10 h, payout only to GPS arrivals 6 h, split among several winners 10 h, return to the cafe 8 h, tests and the three transactions 6 h |
-| Verification and evidence for all three, week 4 | 40 | 1,200 | Full run 10 h, fixes 14 h, README 6 h, video and evidence page 10 h |
-| **Total** | **160** | **4,800** | |
+| Deliverable 1, route, drops and participants | 40 | 1,000 | Map and route drawing 14 h, several drops with their rule and escrow 12 h, joining a run and participant list 10 h, tests 4 h |
+| Deliverable 2, arrivals by GPS | 40 | 1,000 | GPS reading and 30 m radius 14 h, timing between two points 10 h, server check 8 h, field test on a real route 8 h |
+| Deliverable 3, escrow payout rules | 40 | 1,000 | Requests tied to the session 10 h, payout only to GPS arrivals 6 h, split among several winners 10 h, return to the cafe 8 h, tests and the three transactions 6 h |
+| Verification and evidence for all three, week 4 | 40 | 1,000 | Full run 10 h, fixes 14 h, README 6 h, video and evidence page 10 h |
+| **Total** | **160** | **4,000** | |
 
-No prizes, hosting, marketing or travel. If time runs short, the pace drop is cut first (timing and split payout, about 20 hours) and we will say so in the final report.
+If time runs short, the pace drop is cut first (timing and split payout, about 20 hours) and we will say so in the final report.
 
 ## 5. 30-day execution plan and timeline
 

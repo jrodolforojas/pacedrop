@@ -9,6 +9,8 @@
 
 <p align="center">
   <a href="https://pacedrop.vercel.app">Live app (testnet)</a> ·
+  <a href="https://www.youtube.com/watch?v=QKXEg1cM65E">Pitch video (Spanish)</a> ·
+  <a href="https://www.youtube.com/watch?v=7ML-h1Ub0zM">Demo video (Spanish)</a> ·
   <a href="docs/SCOPE_OF_WORK.md">Scope of work</a> ·
   <a href="#verified-on-stellar-testnet">Transactions</a> ·
   <a href="#run-it-locally">Run it locally</a>
